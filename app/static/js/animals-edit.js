@@ -105,6 +105,16 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        if (!dados.raca) {
+            mostrarFeedback(
+                "Informe a raça do animal.",
+                "error"
+            );
+
+            formulario.elements.namedItem("raca").focus();
+            return false;
+        }
+
         if (!dados.situacao) {
             mostrarFeedback(
                 "Informe a situação do animal.",
