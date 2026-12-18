@@ -91,3 +91,38 @@ def test_concessao_sem_codigo(monkeypatch):
     )
 
     assert resposta.status_code == 400
+
+
+def test_cadastro_de_usuario(monkeypatch):
+    monkeypatch.setattr(users_routes, "validar_usuario", lambda dados: {
+        "nome": "Novo usuário", "login": "novo", "funcao_referencia": "Professor"
+    })
+    monkeypatch.setattr(users_routes, "validar_senha", lambda senha: None)
+    monkeypatch.setattr(users_routes, "cadastrar_usuario", lambda *args: 10)
+    cliente = preparar_cliente(monkeypatch)
+    resposta = cliente.post("/usuarios/novo", data={
+        "nome": "Novo usuário", "login": "novo",
+        "funcao_referencia": "Professor", "senha": "senha-segura"
+    })
+    assert resposta.status_code == 302
+    assert "/usuarios/painel" in resposta.headers["Location"]
+
+
+def test_bloqueio_da_propria_conta(monkeypatch):
+    cliente = preparar_cliente(monkeypatch)
+    resposta = cliente.post("/usuarios/1/status", data={"ativo": "0"})
+    assert resposta.status_code == 400
+
+
+def test_status_de_usuario(monkeypatch):
+    monkeypatch.setattr(users_routes, "alterar_status_usuario", lambda *args: True)
+    cliente = preparar_cliente(monkeypatch)
+    resposta = cliente.post("/usuarios/2/status", data={"ativo": "0"})
+    assert resposta.status_code == 200
+    assert resposta.json["mensagem"] == "Situação atualizada."
+
+
+def test_nao_permite_alterar_proprias_permissoes(monkeypatch):
+    cliente = preparar_cliente(monkeypatch)
+    resposta = cliente.post("/usuarios/1/permissoes", json={"codigo": "animais.visualizar"})
+    assert resposta.status_code == 400
