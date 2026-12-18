@@ -39,7 +39,11 @@ def listar():
 @permission_required("usuarios.administrar")
 def novo():
     if request.method == "POST":
-        dados = validar_usuario(request.form)
+        try:
+            dados = validar_usuario(request.form)
+        except ValueError as erro_validacao:
+            flash(str(erro_validacao), "erro")
+            return render_template("users/form.html", usuario=None), 400
         erro = validar_senha(request.form.get("senha", ""))
         if erro:
             flash(erro, "erro")
@@ -66,7 +70,11 @@ def editar(usuario_id):
     if not usuario:
         return "Usuário não encontrado.", 404
     if request.method == "POST":
-        dados = validar_usuario(request.form)
+        try:
+            dados = validar_usuario(request.form)
+        except ValueError as erro_validacao:
+            flash(str(erro_validacao), "erro")
+            return render_template("users/form.html", usuario=usuario), 400
         senha = request.form.get("senha", "")
         if senha:
             erro = validar_senha(senha)
