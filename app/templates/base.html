@@ -58,7 +58,7 @@
                     </a>
                 </li>{% endif %}
 
-                {% if permissoes_interface.intersection({'animais.visualizar','estoque.visualizar','atividades.visualizar'}) %}<li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>{% endif %}
+                {% if permissoes_interface.intersection(['animais.visualizar', 'estoque.visualizar', 'atividades.visualizar']) %}<li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>{% endif %}
 
                 <!-- ANIMAIS -->
                 {% if 'animais.visualizar' in permissoes_interface %}<li>
