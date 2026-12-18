@@ -82,11 +82,13 @@ def editar(usuario_id):
                 flash(erro, "erro")
                 return render_template("users/form.html", usuario=usuario), 400
         try:
-            editar_usuario(
+            atualizado = editar_usuario(
                 usuario_id, dados,
                 generate_password_hash(senha) if senha else None,
                 session["usuario_id"]
             )
+            if not atualizado:
+                return "Usuário não encontrado.", 404
         except UniqueViolation:
             from app.extensions import get_db
             get_db().rollback()
@@ -106,8 +108,10 @@ def alterar_status(usuario_id):
     if ativo not in ("0", "1"):
         return jsonify({"erro": "Situação inválida."}), 400
     if not alterar_status_usuario(usuario_id, ativo == "1", session["usuario_id"]):
-        return jsonify({"erro": "Usuário não encontrado."}), 404
-    return jsonify({"mensagem": "Situação atualizada."}), 200
+        flash("Usuário não encontrado.", "erro")
+        return redirect(url_for("users.painel"))
+    flash("Situação do usuário atualizada.", "sucesso")
+    return redirect(url_for("users.painel"))
 
 
 @users_bp.route("/<int:usuario_id>/permissoes/painel", methods=["GET"])
