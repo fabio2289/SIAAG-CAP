@@ -92,13 +92,14 @@ def _obter_dados_formulario():
     }
 
 
-def _carregar_formulario(aula=None):
-    """Carrega os dados necessários para o formulário."""
+def _carregar_formulario(aula=None, form_data=None):
+    """Carrega o formulário preservando os dados após falhas de validação."""
 
     professores = service.listar_professores()
 
     return {
         "aula": aula,
+        "form_data": form_data or {},
         "professores": professores,
         "csrf_token": _obter_token_csrf()
     }
@@ -179,7 +180,7 @@ def nova():
             try:
                 return render_template(
                     "classes/form.html",
-                    **_carregar_formulario()
+                    **_carregar_formulario(form_data=request.form.to_dict())
                 )
 
             except service.ClassServiceError as erro_formulario:
