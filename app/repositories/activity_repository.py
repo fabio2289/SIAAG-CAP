@@ -629,14 +629,14 @@ def listar_insumos_atividade(atividade_id):
             ai.id,
             ai.atividade_id,
             ai.produto_id,
-            COALESCE(ai.produto_nome, p.nome) AS produto_nome,
+            p.nome AS produto_nome,
             ai.lote_id,
-            COALESCE(ai.unidade, p.unidade) AS unidade,
+            p.unidade AS unidade,
             ai.quantidade,
             ai.movimentacao_id,
             me.data_hora AS movimentacao_data,
             me.motivo AS movimentacao_motivo,
-            COALESCE(me.lote_codigo, lp.codigo_lote) AS lote_codigo
+            lp.codigo_lote AS lote_codigo
         FROM atividade_insumos ai
         LEFT JOIN produtos p ON p.id = ai.produto_id
         LEFT JOIN lotes_produto lp ON lp.id = ai.lote_id
