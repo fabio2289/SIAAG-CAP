@@ -44,6 +44,22 @@ def test_listar_animais_com_filtro_identificacao(monkeypatch):
         "listar_animais",
         listar
     )
+    monkeypatch.setattr(
+        animal_service,
+        "contar_animais",
+        lambda filtros=None: len(dados)
+    )
+    monkeypatch.setattr(
+        animal_service,
+        "obter_indicadores",
+        lambda: {
+            "total": len(dados),
+            "ativos": len(dados),
+            "inativos": 0,
+            "especies": [],
+            "situacoes": []
+        }
+    )
 
     cliente = preparar_cliente(monkeypatch)
 

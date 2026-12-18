@@ -17,6 +17,15 @@ def preparar_cliente(monkeypatch, autorizado=True):
         "verificar_permissao_usuario",
         lambda usuario_id, codigo: autorizado
     )
+    monkeypatch.setattr(
+        users_routes,
+        "obter_usuario",
+        lambda usuario_id: {
+            "id": usuario_id,
+            "nome": "Usuário de teste",
+            "ativo": True
+        }
+    )
 
     cliente = app.test_client()
 
