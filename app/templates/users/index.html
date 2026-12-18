@@ -71,6 +71,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
   search.addEventListener("input", render);
+  body.addEventListener("submit", event => {
+    if (event.target.matches('form[action*="/status"]')) {
+      const hidden = event.target.querySelector('input[name="ativo"]');
+      const action = hidden && hidden.value === "0" ? "bloquear" : "desbloquear";
+      if (!window.confirm("Confirma " + action + " este usuário?")) event.preventDefault();
+    }
+  });
   try {
     const response = await fetch("/usuarios/", {headers: {"Accept":"application/json"}});
     if (!response.ok) throw new Error("HTTP " + response.status);
