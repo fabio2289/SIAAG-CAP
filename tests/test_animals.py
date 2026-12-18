@@ -321,6 +321,7 @@ def test_service_rejeita_data_nascimento_invalida():
         animal_service.validar_dados_animal({
             "identificacao": "BRINCO-021",
             "especie": "Bovino",
+            "raca": "Nelore",
             "situacao": "Ativo",
             "nascimento": "32/15/2026"
         })
@@ -337,6 +338,7 @@ def test_service_rejeita_data_entrada_invalida():
         animal_service.validar_dados_animal({
             "identificacao": "BRINCO-022",
             "especie": "Bovino",
+            "raca": "Nelore",
             "situacao": "Ativo",
             "data_entrada": "data-invalida"
         })
@@ -352,6 +354,7 @@ def test_service_normaliza_datas_opcionais_vazias():
     dados = animal_service.validar_dados_animal({
         "identificacao": "BRINCO-024",
         "especie": "Bovino",
+            "raca": "Nelore",
         "situacao": "Ativo",
         "nascimento": "",
         "data_entrada": "   "
