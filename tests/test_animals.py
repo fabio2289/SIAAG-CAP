@@ -345,6 +345,21 @@ def test_service_rejeita_data_entrada_invalida():
         assert "entrada" in str(erro)
 
 
+def test_service_normaliza_datas_opcionais_vazias():
+    """Converte datas opcionais vazias para None antes do banco."""
+
+    dados = animal_service.validar_dados_animal({
+        "identificacao": "BRINCO-024",
+        "especie": "Bovino",
+        "situacao": "Ativo",
+        "nascimento": "",
+        "data_entrada": "   "
+    })
+
+    assert dados["nascimento"] is None
+    assert dados["data_entrada"] is None
+
+
 def test_service_rejeita_ativo_invalido():
     """Impede valores inválidos no campo ativo."""
 
