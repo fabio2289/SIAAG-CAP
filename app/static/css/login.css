@@ -1030,3 +1030,27 @@
     background: linear-gradient(90deg, #8bd34f 0%, #25a653 52%, #70b8a0 100%);
     opacity: 1;
 }
+
+
+/* Link de recuperação de senha */
+.password-recovery-link {
+    display: block;
+    width: fit-content;
+    margin: 15px 0 0 auto;
+    color: #8fc99b;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.password-recovery-link:hover {
+    color: #75bd45;
+    text-decoration: underline;
+}
+
+.password-recovery-link:focus-visible {
+    outline: 2px solid #75bd45;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
