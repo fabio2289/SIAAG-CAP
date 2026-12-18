@@ -42,12 +42,18 @@
                             autocomplete="email"
                             required
                         >
-                        <small>Use um endereço de e-mail ao qual você tenha acesso.</small>
+                        <small>
+                            {% if usuario.email %}
+                                E-mail cadastrado. Você pode alterá-lo quando necessário.
+                            {% else %}
+                                Cadastre um endereço de e-mail ao qual você tenha acesso.
+                            {% endif %}
+                        </small>
                     </div>
 
                     <div class="form-actions">
                         <button type="submit" class="btn-primary">
-                            Salvar e-mail
+                            {{ 'Alterar e-mail' if usuario.email else 'Salvar e-mail' }}
                         </button>
                     </div>
                 </form>
