@@ -48,30 +48,42 @@ def validar_dados_animal(dados, atualizacao=False):
                 "O campo identificacao não pode ser vazio."
             )
 
-    if "nascimento" in dados and dados["nascimento"]:
-        try:
-            nascimento = datetime.strptime(
-                str(dados["nascimento"]), "%Y-%m-%d"
-            ).date()
-        except ValueError:
-            raise AnimalServiceError(
-                "A data de nascimento é inválida."
-            )
+    if "nascimento" in dados:
+        valor_nascimento = dados["nascimento"]
 
-        if nascimento > date.today():
-            raise AnimalServiceError(
-                "A data de nascimento não pode ser futura."
-            )
+        if valor_nascimento is None or not str(valor_nascimento).strip():
+            dados["nascimento"] = None
+        else:
+            try:
+                nascimento = datetime.strptime(
+                    str(valor_nascimento), "%Y-%m-%d"
+                ).date()
+            except ValueError:
+                raise AnimalServiceError(
+                    "A data de nascimento é inválida."
+                )
 
-    if "data_entrada" in dados and dados["data_entrada"]:
-        try:
-            datetime.strptime(
-                str(dados["data_entrada"]), "%Y-%m-%d"
-            )
-        except ValueError:
-            raise AnimalServiceError(
-                "A data de entrada é inválida."
-            )
+            if nascimento > date.today():
+                raise AnimalServiceError(
+                    "A data de nascimento não pode ser futura."
+                )
+
+            dados["nascimento"] = nascimento
+
+    if "data_entrada" in dados:
+        valor_data_entrada = dados["data_entrada"]
+
+        if valor_data_entrada is None or not str(valor_data_entrada).strip():
+            dados["data_entrada"] = None
+        else:
+            try:
+                dados["data_entrada"] = datetime.strptime(
+                    str(valor_data_entrada), "%Y-%m-%d"
+                ).date()
+            except ValueError:
+                raise AnimalServiceError(
+                    "A data de entrada é inválida."
+                )
 
     return dados
 
