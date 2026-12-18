@@ -146,6 +146,7 @@ def test_criar_animal_com_sucesso(monkeypatch):
     """Verifica a inserção e confirmação da transação."""
 
     conexao = preparar_conexao(monkeypatch)
+    conexao.cursor_fake.resultado = {"id": 10}
 
     dados = {
         "identificacao": "BRINCO-010",
@@ -208,6 +209,6 @@ def test_inativar_animal_com_sucesso(monkeypatch):
     resultado = animal_repository.inativar_animal(5)
 
     assert resultado is True
-    assert "SET ativo = 0" in conexao.cursor_fake.consulta
+    assert "SET ativo = FALSE" in conexao.cursor_fake.consulta
     assert conexao.cursor_fake.parametros == (5,)
     assert conexao.commit_chamado is True
