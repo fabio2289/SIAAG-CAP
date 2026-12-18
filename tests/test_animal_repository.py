@@ -150,6 +150,7 @@ def test_criar_animal_com_sucesso(monkeypatch):
     dados = {
         "identificacao": "BRINCO-010",
         "especie": "Bovino",
+        "raca": "Nelore",
         "situacao": "Ativo"
     }
 
