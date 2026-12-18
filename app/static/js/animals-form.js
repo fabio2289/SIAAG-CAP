@@ -61,6 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const obrigatorios = [
             ["identificacao", "Informe a identificação do animal."],
             ["especie", "Informe a espécie do animal."],
+            ["raca", "Informe a raça do animal."],
             ["situacao", "Informe a situação do animal."]
         ];
 
