@@ -314,6 +314,21 @@ def test_service_rejeita_especie_obrigatoria():
         assert "especie" in str(erro)
 
 
+def test_service_rejeita_raca_obrigatoria():
+    """Impede cadastro sem raça, exigida pelo banco."""
+
+    try:
+        animal_service.validar_dados_animal({
+            "identificacao": "BRINCO-025",
+            "especie": "Bovino",
+            "situacao": "Ativo"
+        })
+        assert False, "Deveria exigir raça."
+
+    except animal_service.AnimalServiceError as erro:
+        assert "raca" in str(erro)
+
+
 def test_service_rejeita_data_nascimento_invalida():
     """Valida o formato da data de nascimento."""
 
