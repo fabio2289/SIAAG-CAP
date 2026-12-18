@@ -92,6 +92,7 @@ def test_cadastrar_animal_com_sucesso(monkeypatch):
         json={
             "identificacao": "BRINCO-010",
             "especie": "Bovino",
+            "raca": "Nelore",
             "situacao": "Ativo"
         }
     )
