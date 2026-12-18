@@ -1,10 +1,15 @@
 
 # Desenvolvido por: Fábio Barbosa
 
+import logging
+
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 from app.repositories import inventory_repository
+
+
+logger = logging.getLogger(__name__)
 
 
 class InventoryServiceError(Exception):
@@ -28,6 +33,12 @@ def _tratar_erro_repositorio(erro):
 
     if isinstance(erro, ValueError):
         raise InventoryServiceError(str(erro))
+
+    logger.error(
+        "Falha inesperada no repositório de estoque (tipo=%s).",
+        type(erro).__name__,
+        exc_info=(type(erro), erro, erro.__traceback__)
+    )
 
     raise InventoryServiceError(
         "Não foi possível concluir a operação no estoque."
