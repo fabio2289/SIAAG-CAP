@@ -77,7 +77,7 @@
                 </div>
 
                 <div class="animal-field">
-                    <label for="raca">Raça</label>
+                    <label for="raca">Raça <span aria-hidden="true">*</span></label>
                     <input
                         type="text"
                         id="raca"
@@ -85,6 +85,7 @@
                         value="{{ animal.get('raca') or '' }}"
                         maxlength="100"
                         placeholder="Informe a raça"
+                        required
                     >
                 </div>
 
