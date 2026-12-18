@@ -271,3 +271,126 @@ def atualizar_senha_e_consumir_token(token_id, user_id, senha_hash):
 
     conexao.commit()
     return True
+
+
+
+def buscar_usuario_admin(usuario_id):
+    """Busca dados administrativos sem retornar hash de senha."""
+    conexao = get_db()
+    with conexao.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT id, nome, login, funcao_referencia, ativo
+            FROM usuarios
+            WHERE id = %s
+            LIMIT 1
+            """,
+            (usuario_id,)
+        )
+        return cursor.fetchone()
+
+
+def _registrar_auditoria_usuario(cursor, operador_id, usuario_id, acao, detalhes):
+    cursor.execute(
+        """
+        INSERT INTO logs_auditoria
+            (usuario_id, data_hora, modulo, acao, entidade,
+             registro_id, resultado, detalhes_resumidos)
+        VALUES (%s, NOW(), 'usuarios', %s, 'usuarios', %s, 'sucesso', %s)
+        """,
+        (operador_id, acao, usuario_id, detalhes)
+    )
+
+
+def criar_usuario(dados, senha_hash, operador_id):
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO usuarios
+                    (nome, login, senha_hash, funcao_referencia, ativo,
+                     criado_em, atualizado_em)
+                VALUES (%s, %s, %s, %s, TRUE, NOW(), NOW())
+                RETURNING id
+                """,
+                (dados["nome"], dados["login"], senha_hash,
+                 dados["funcao_referencia"])
+            )
+            usuario_id = cursor.fetchone()["id"]
+            _registrar_auditoria_usuario(
+                cursor, operador_id, usuario_id, "cadastrar_usuario",
+                "Conta criada; permissões devem ser concedidas separadamente."
+            )
+        conexao.commit()
+        return usuario_id
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+def atualizar_usuario(usuario_id, dados, senha_hash, operador_id):
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            if senha_hash:
+                cursor.execute(
+                    """
+                    UPDATE usuarios
+                    SET nome = %s, login = %s, funcao_referencia = %s,
+                        senha_hash = %s, atualizado_em = NOW()
+                    WHERE id = %s
+                    """,
+                    (dados["nome"], dados["login"], dados["funcao_referencia"],
+                     senha_hash, usuario_id)
+                )
+            else:
+                cursor.execute(
+                    """
+                    UPDATE usuarios
+                    SET nome = %s, login = %s, funcao_referencia = %s,
+                        atualizado_em = NOW()
+                    WHERE id = %s
+                    """,
+                    (dados["nome"], dados["login"], dados["funcao_referencia"],
+                     usuario_id)
+                )
+            if cursor.rowcount != 1:
+                conexao.rollback()
+                return False
+            _registrar_auditoria_usuario(
+                cursor, operador_id, usuario_id, "editar_usuario",
+                "Dados cadastrais atualizados."
+            )
+        conexao.commit()
+        return True
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+def atualizar_status_usuario(usuario_id, ativo, operador_id):
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE usuarios
+                SET ativo = %s, atualizado_em = NOW()
+                WHERE id = %s
+                """,
+                (ativo, usuario_id)
+            )
+            if cursor.rowcount != 1:
+                conexao.rollback()
+                return False
+            _registrar_auditoria_usuario(
+                cursor, operador_id, usuario_id,
+                "desbloquear_usuario" if ativo else "bloquear_usuario",
+                "Conta ativada." if ativo else "Conta bloqueada."
+            )
+        conexao.commit()
+        return True
+    except Exception:
+        conexao.rollback()
+        raise
