@@ -28,9 +28,21 @@ def index():
         "estoque.visualizar"
     )
 
+    acessos_modulos = {
+        "animais": pode_visualizar_animais,
+        "estoque": pode_visualizar_estoque,
+        "veterinaria": (possui_permissao("veterinaria.registrar") or possui_permissao("veterinaria.consultar_historico")),
+        "atividades": possui_permissao("atividades.visualizar"),
+        "aulas": possui_permissao("aulas.visualizar"),
+        "pesquisa": possui_permissao("pesquisa.visualizar"),
+        "patrimonio": possui_permissao("patrimonio.visualizar"),
+        "relatorios": possui_permissao("relatorios.visualizar"),
+    }
+
     dashboard = {
         "pode_visualizar_animais": pode_visualizar_animais,
         "pode_visualizar_estoque": pode_visualizar_estoque,
+        "acessos_modulos": acessos_modulos,
 
         # Indicadores de animais
         "total_animais": None,
