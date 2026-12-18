@@ -1,3 +1,9 @@
+"""Serviços de validação e administração de contas do SIAAG.
+
+As dependências do repositório são importadas dentro das operações de banco
+para evitar acoplamento circular durante a inicialização da aplicação.
+"""
+
 # Desenvolvido por: Fábio Barbosa
 
 def listar_usuarios():
