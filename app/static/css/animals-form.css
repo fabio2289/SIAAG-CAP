@@ -14,32 +14,44 @@
 /* Cabeçalho */
 
 .animal-form-header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
+    overflow: hidden;
     margin-bottom: 28px;
+    padding: 29px 30px;
+    background:
+        radial-gradient(ellipse at 90% 0%, rgba(91, 174, 112, .22), transparent 45%),
+        linear-gradient(120deg, #111111 0%, #1a1a1a 55%, #000000 100%);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid #91c99b;
+    border-radius: 12px;
+    box-shadow: 0 7px 20px rgba(15, 55, 30, .13);
 }
 
 .animal-form-subtitle {
     display: inline-block;
     margin-bottom: 8px;
-    color: var(--primary);
-    font-size: 0.75rem;
+    color: #a9d9b2;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.4px;
+    letter-spacing: 1.2px;
 }
 
 .animal-form-header h2 {
-    margin: 0 0 8px;
-    font-size: 2rem;
+    margin: 0;
+    color: #ffffff;
+    font-size: 27px;
     font-weight: 750;
+    letter-spacing: -.7px;
 }
 
 .animal-form-header p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.94rem;
+    margin: 7px 0 0;
+    color: rgba(255,255,255,.72);
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -286,6 +298,7 @@
     .animal-form-header {
         align-items: flex-start;
         flex-direction: column;
+        padding: 22px 20px;
     }
 
     .animal-form-header h2 {
