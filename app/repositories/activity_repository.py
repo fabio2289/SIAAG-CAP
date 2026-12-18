@@ -412,10 +412,9 @@ def _registrar_insumos_atividade(
         cursor.execute("""
             INSERT INTO movimentacoes_estoque (
                 produto_id, lote_id, tipo, sentido_ajuste,
-                quantidade, data_hora, responsavel_id, motivo,
-                produto_nome, unidade, lote_codigo
+                quantidade, data_hora, responsavel_id, motivo
             ) VALUES (
-                %s, %s, 'saida', NULL, %s, NOW(), %s, %s, %s, %s, %s
+                %s, %s, 'saida', NULL, %s, NOW(), %s, %s
             )
             RETURNING id
         """, (
@@ -423,10 +422,7 @@ def _registrar_insumos_atividade(
             lote_id,
             quantidade,
             responsavel_id,
-            motivo,
-            produto["nome"],
-            produto["unidade"],
-            lote_codigo
+            motivo
         ))
 
         movimentacao_id = cursor.fetchone()["id"]
@@ -440,13 +436,12 @@ def _registrar_insumos_atividade(
 
         cursor.execute("""
             INSERT INTO atividade_insumos (
-                atividade_id, produto_id, produto_nome,
+                atividade_id, produto_id,
                 lote_id, movimentacao_id, quantidade, unidade
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ) VALUES (%s, %s, %s, %s, %s, %s)
         """, (
             atividade_id,
             produto_id,
-            produto["nome"],
             lote_id,
             movimentacao_id,
             quantidade,
@@ -682,8 +677,8 @@ def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
             cursor.execute("""
                 SELECT
                     ai.*,
-                    COALESCE(ai.produto_nome, p.nome) AS nome_produto,
-                    COALESCE(ai.unidade, p.unidade) AS unidade,
+                    p.nome AS nome_produto,
+                    p.unidade AS unidade,
                     lp.codigo_lote,
                     lp.saldo_atual,
                     p.controla_lote_validade
@@ -716,11 +711,10 @@ def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
                     cursor.execute("""
                         INSERT INTO movimentacoes_estoque (
                             produto_id, lote_id, tipo, sentido_ajuste,
-                            quantidade, data_hora, responsavel_id,
-                            motivo, produto_nome, unidade, lote_codigo
+                            quantidade, data_hora, responsavel_id, motivo
                         ) VALUES (
                             %s, %s, 'entrada', NULL, %s, NOW(),
-                            %s, %s, %s, %s, %s
+                            %s, %s
                         )
                         RETURNING id
                     """, (
@@ -732,9 +726,6 @@ def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
                             f"Devolução por exclusão da atividade "
                             f"#{atividade_id}: {atividade['titulo']}"
                         ),
-                        item["nome_produto"],
-                        item["unidade"],
-                        item["codigo_lote"]
                     ))
 
                     movimento_id = cursor.fetchone()["id"]
