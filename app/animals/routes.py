@@ -258,7 +258,7 @@ def reativar(animal_id):
         )
 
         return jsonify({
-            "sucesso": True,
+            "sucesso": False,
             "mensagem": str(erro)
         }), status
 
