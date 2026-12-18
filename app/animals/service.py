@@ -24,7 +24,7 @@ def validar_dados_animal(dados, atualizacao=False):
             "inativar ou reativar."
         )
 
-    campos_obrigatorios = ("identificacao", "especie", "situacao")
+    campos_obrigatorios = ("identificacao", "especie", "raca", "situacao")
 
     if not atualizacao:
         for campo in campos_obrigatorios:
@@ -41,6 +41,9 @@ def validar_dados_animal(dados, atualizacao=False):
     for campo in campos_texto:
         if campo in dados and dados[campo] is not None:
             dados[campo] = str(dados[campo]).strip() or None
+
+    if atualizacao and "raca" in dados and not dados["raca"]:
+        raise AnimalServiceError("O campo raca é obrigatório.")
 
     if atualizacao and "identificacao" in dados:
         if not dados["identificacao"]:
