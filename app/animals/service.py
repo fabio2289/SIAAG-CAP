@@ -42,6 +42,11 @@ def validar_dados_animal(dados, atualizacao=False):
         if campo in dados and dados[campo] is not None:
             dados[campo] = str(dados[campo]).strip() or None
 
+    # O formulário trata raça como opcional, mas instalações antigas
+    # ainda podem manter a coluna raca como NOT NULL.
+    if not dados.get("raca"):
+        dados["raca"] = "Não informada"
+
     if atualizacao and "identificacao" in dados:
         if not dados["identificacao"]:
             raise AnimalServiceError(
