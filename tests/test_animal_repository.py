@@ -85,7 +85,7 @@ def test_listar_animais_com_filtros(monkeypatch):
 
     cursor = conexao.cursor_fake
 
-    assert "identificacao LIKE %s" in cursor.consulta
+    assert "identificacao ILIKE %s" in cursor.consulta
     assert "especie = %s" in cursor.consulta
     assert "situacao = %s" in cursor.consulta
 
