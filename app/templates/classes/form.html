@@ -10,6 +10,7 @@
 {% endblock %}
 
 {% block content %}
+{% set form_data = form_data or {} %}
 
 <section class="classes-form-page">
 <section class="page-header">
@@ -56,7 +57,7 @@
                     id="titulo"
                     name="titulo"
                     maxlength="150"
-                    value="{{ aula.titulo if aula else '' }}"
+                    value="{{ form_data.get('titulo', aula.titulo if aula else '') }}"
                     required
                 >
             </div>
@@ -73,7 +74,7 @@
                     {% for professor in professores %}
                     <option
                         value="{{ professor.id }}"
-                        {% if aula and aula.professor_id|string == professor.id|string %}selected{% endif %}
+                        {% if form_data.get('professor_id', aula.professor_id if aula else '')|string == professor.id|string %}selected{% endif %}
                     >
                         {{ professor.nome }}
                     </option>
@@ -88,7 +89,7 @@
                     id="disciplina"
                     name="disciplina"
                     maxlength="120"
-                    value="{{ aula.disciplina if aula else '' }}"
+                    value="{{ form_data.get('disciplina', aula.disciplina if aula else '') }}"
                     required
                 >
             </div>
@@ -100,7 +101,7 @@
                     id="turma"
                     name="turma"
                     maxlength="80"
-                    value="{{ aula.turma if aula else '' }}"
+                    value="{{ form_data.get('turma', aula.turma if aula else '') }}"
                     required
                 >
             </div>
@@ -115,7 +116,7 @@
                     type="date"
                     id="data_aula"
                     name="data_aula"
-                    value="{{ aula.data_aula.strftime('%Y-%m-%d') if aula and aula.data_aula else '' }}"
+                    value="{{ form_data.get('data_aula', aula.data_aula.strftime('%Y-%m-%d') if aula and aula.data_aula else '') }}"
                     required
                 >
             </div>
@@ -126,7 +127,7 @@
                     type="time"
                     id="hora_inicio"
                     name="hora_inicio"
-                    value="{{ aula.hora_inicio.strftime('%H:%M') if aula and aula.hora_inicio else '' }}"
+                    value="{{ form_data.get('hora_inicio', aula.hora_inicio.strftime('%H:%M') if aula and aula.hora_inicio else '') }}"
                     required
                 >
             </div>
@@ -137,7 +138,7 @@
                     type="time"
                     id="hora_fim"
                     name="hora_fim"
-                    value="{{ aula.hora_fim.strftime('%H:%M') if aula and aula.hora_fim else '' }}"
+                    value="{{ form_data.get('hora_fim', aula.hora_fim.strftime('%H:%M') if aula and aula.hora_fim else '') }}"
                     required
                 >
             </div>
@@ -149,7 +150,7 @@
                     id="local"
                     name="local"
                     maxlength="150"
-                    value="{{ aula.local if aula else '' }}"
+                    value="{{ form_data.get('local', aula.local if aula else '') }}"
                 >
             </div>
         </fieldset>
@@ -163,7 +164,7 @@
                     id="conteudo_objetivo"
                     name="conteudo_objetivo"
                     rows="5"
-                >{{ aula.conteudo_objetivo if aula else '' }}</textarea>
+                >{{ form_data.get('conteudo_objetivo', aula.conteudo_objetivo if aula else '') }}</textarea>
             </div>
 
             <div class="form-field">
@@ -172,7 +173,7 @@
                     {% for situacao in ['Planejada', 'Em andamento', 'Realizada', 'Cancelada'] %}
                     <option
                         value="{{ situacao }}"
-                        {% if aula and aula.situacao == situacao %}selected{% elif not aula and situacao == 'Planejada' %}selected{% endif %}
+                        {% if form_data.get('situacao', aula.situacao if aula else 'Planejada') == situacao %}selected{% endif %}
                     >
                         {{ situacao }}
                     </option>
@@ -186,7 +187,7 @@
                     id="observacoes"
                     name="observacoes"
                     rows="4"
-                >{{ aula.observacoes if aula else '' }}</textarea>
+                >{{ form_data.get('observacoes', aula.observacoes if aula else '') }}</textarea>
             </div>
         </fieldset>
 
