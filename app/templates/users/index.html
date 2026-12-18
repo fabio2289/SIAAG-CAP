@@ -1,51 +1,86 @@
 {% extends "base.html" %}
 {% block title %}Usuários | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
-{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">{% endblock %}
 {% block content %}
-<section class="mod-page">
-  <header class="mod-header"><div><span class="mod-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span><h1>Usuários e permissões</h1><p>Consulte as contas e acompanhe a situação de acesso ao SIAAG.</p></div></header>
-  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Usuários cadastrados</h2><p>Os dados abaixo são carregados pela rota de listagem existente.</p></div><span class="mod-count">Acesso restrito</span></div>
-    <div class="mod-filters"><label>Pesquisar usuário<input type="search" id="usersSearch" placeholder="Nome ou login"></label></div>
-    <div class="mod-table-wrap"><table class="mod-table" id="usersTable"><thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="4" class="mod-empty">Carregando usuários…</td></tr></tbody></table></div>
-    <p id="usersFeedback" class="mod-note" role="status"></p>
+<section class="users-page">
+  <header class="users-header">
+    <div class="users-header__text">
+      <h1>Usuários e permissões</h1>
+      <p>Administre contas e conceda somente os acessos necessários.</p>
+    </div>
+    <a class="users-button users-button--primary" href="{{ url_for('users.novo') }}">Cadastrar usuário</a>
+  </header>
+  <section class="users-panel">
+    <div class="users-panel__header"><div><h2>Contas cadastradas</h2><p>O bloqueio impede novas autenticações; o histórico é preservado.</p></div></div>
+    <div class="users-toolbar">
+      <div class="users-search"><label for="usersSearch">Pesquisar usuário</label><div class="users-search__input"><input id="usersSearch" type="search" placeholder="Nome ou login"></div></div>
+    </div>
+    <div class="users-table-container">
+      <table class="users-table">
+        <thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody id="usersTableBody"><tr><td colspan="5">Carregando usuários…</td></tr></tbody>
+      </table>
+    </div>
+    <p id="usersFeedback" role="status" aria-live="polite"></p>
   </section>
 </section>
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
   const body = document.getElementById("usersTableBody");
-  const feedback = document.getElementById("usersFeedback");
   const search = document.getElementById("usersSearch");
+  const feedback = document.getElementById("usersFeedback");
+  const currentUser = {{ session.get("usuario_id") | tojson }};
   let users = [];
-  const norm = value => String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const norm = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function render() {
     const term = norm(search.value);
-    const filtered = users.filter(u => norm([u.nome,u.login,u.funcao_referencia].join(" ")).includes(term));
+    const filtered = users.filter(u => norm([u.nome, u.login, u.funcao_referencia].join(" ")).includes(term));
     body.replaceChildren();
     if (!filtered.length) {
-      const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 4; td.className = "mod-empty"; td.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário disponível.";
-      tr.appendChild(td); body.appendChild(tr); return;
+      const row = document.createElement("tr"), cell = document.createElement("td");
+      cell.colSpan = 5; cell.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário cadastrado.";
+      row.appendChild(cell); body.appendChild(row); return;
     }
-    filtered.forEach(u => {
-      const tr = document.createElement("tr");
-      [u.nome, u.login, u.funcao_referencia || "—", Number(u.ativo) ? "Ativo" : "Inativo"].forEach((value, i) => {
-        const td = document.createElement("td"); td.textContent = value ?? "—";
-        if (i === 0) td.className = "mod-primary-cell";
-        if (i === 3) { const s = document.createElement("span"); s.className = "mod-status"; s.textContent = value; td.replaceChildren(s); }
-        tr.appendChild(td);
+    filtered.forEach(user => {
+      const row = document.createElement("tr");
+      [user.nome, user.login, user.funcao_referencia || "—"].forEach(value => {
+        const cell = document.createElement("td"); cell.textContent = value ?? "—"; row.appendChild(cell);
       });
-      body.appendChild(tr);
+      const statusCell = document.createElement("td");
+      const status = document.createElement("span");
+      const active = user.ativo === true || user.ativo === 1 || user.ativo === "1";
+      status.className = active ? "user-status user-status--active" : "user-status user-status--blocked";
+      status.textContent = active ? "Ativo" : "Bloqueado";
+      statusCell.appendChild(status); row.appendChild(statusCell);
+      const actions = document.createElement("td");
+      const edit = document.createElement("a");
+      edit.className = "users-action"; edit.href = "/usuarios/" + user.id + "/editar"; edit.textContent = "Editar";
+      actions.appendChild(edit);
+      const perms = document.createElement("a");
+      perms.className = "users-action"; perms.href = "/usuarios/" + user.id + "/permissoes/painel"; perms.textContent = "Permissões";
+      actions.appendChild(perms);
+      if (Number(user.id) !== Number(currentUser)) {
+        const form = document.createElement("form");
+        form.method = "POST"; form.action = "/usuarios/" + user.id + "/status"; form.style.display = "inline";
+        const hidden = document.createElement("input"); hidden.type = "hidden"; hidden.name = "ativo"; hidden.value = active ? "0" : "1";
+        const toggle = document.createElement("button"); toggle.type = "submit"; toggle.className = "users-action";
+        toggle.textContent = active ? "Bloquear" : "Desbloquear";
+        form.append(hidden, toggle); actions.appendChild(form);
+      }
+      row.appendChild(actions); body.appendChild(row);
     });
   }
   search.addEventListener("input", render);
   try {
     const response = await fetch("/usuarios/", {headers: {"Accept":"application/json"}});
     if (!response.ok) throw new Error("HTTP " + response.status);
-    const payload = await response.json(); users = payload.usuarios || []; render();
+    users = (await response.json()).usuarios || []; render();
   } catch (error) {
-    body.innerHTML = '<tr><td colspan="4" class="mod-empty">Não foi possível carregar os usuários. Verifique a sessão e tente novamente.</td></tr>';
-    feedback.textContent = "A listagem depende de uma sessão válida e da permissão usuarios.visualizar.";
+    body.replaceChildren();
+    const row = document.createElement("tr"), cell = document.createElement("td");
+    cell.colSpan = 5; cell.textContent = "Não foi possível carregar os usuários. Verifique sua sessão e permissão.";
+    row.appendChild(cell); body.appendChild(row);
+    feedback.textContent = "A listagem requer usuarios.visualizar.";
   }
 });
 </script>
